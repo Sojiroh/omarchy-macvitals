@@ -4,7 +4,7 @@ A bar widget for the [Omarchy](https://omarchy.org) shell, made for Apple Silico
 
 The readings work on any machine. Setting the fan speed needs an Apple Silicon Mac.
 
-<img src="preview.png" alt="The MacVitals popup: CPU chart and per-core load, memory, swap, disk, temperature, and each fan held at its own manual speed" width="335">
+<img src="preview.png" alt="The MacVitals popup: CPU chart and per-core load, memory, swap, disk, temperature, and the fans held at one manual speed" width="326">
 
 ## Install
 
