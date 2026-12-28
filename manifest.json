@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "sojiroh.macvitals",
+  "name": "MacVitals",
+  "version": "1.0.0",
+  "author": "sojiroh",
+  "license": "MIT",
+  "description": "CPU, memory, disk, temperature and fans at a glance, with manual fan speed for Apple Silicon Macs",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "MacVitals",
+    "description": "CPU sparkline in the bar; click for a live chart, per-core load, memory, disk, temperature, and a manual speed for each fan of an Apple Silicon Mac",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

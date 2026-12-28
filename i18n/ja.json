@@ -1,0 +1,19 @@
+{
+  "tooltip": "CPU %1% · メモリ %2%",
+  "cpu.detail": { "other": "負荷 %1 · %2 コア" },
+  "memory": "メモリ",
+  "swap": "スワップ",
+  "disk": "ディスク",
+  "temperature": "温度",
+  "fans": "ファン",
+  "fans.auto": "自動",
+  "fans.manual": "手動 · %1",
+  "fan.auto": "ファン %1 · 自動",
+  "fan.manual": "ファン %1 · 手動 · %2",
+  "fans.linked": "すべてのファンを同じ速度にする",
+  "fans.error": "ファンの速度を設定できませんでした",
+  "uptime.days": "稼働 %1 日 %2 時間",
+  "uptime.hours": "稼働 %1 時間 %2 分",
+  "uptime.minutes": "稼働 %1 分",
+  "open.monitor": "btop を開く"
+}

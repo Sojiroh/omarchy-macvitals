@@ -1,0 +1,20 @@
+{
+  "tooltip": "CPU %1% · Speicher %2%",
+  "cpu.detail": { "one": "Last %1 · %2 Kern", "other": "Last %1 · %2 Kerne" },
+  "memory": "Arbeitsspeicher",
+  "swap": "Swap",
+  "disk": "Festplatte",
+  "temperature": "Temperatur",
+  "fans": "Lüfter",
+  "rpm": "%1 U/min",
+  "fans.auto": "Automatisch",
+  "fans.manual": "Manuell · %1",
+  "fan.auto": "Lüfter %1 · Automatisch",
+  "fan.manual": "Lüfter %1 · Manuell · %2",
+  "fans.linked": "Gleiche Drehzahl für alle",
+  "fans.error": "Die Lüfterdrehzahl konnte nicht gesetzt werden",
+  "uptime.days": "Läuft seit %1 T %2 Std.",
+  "uptime.hours": "Läuft seit %1 Std. %2 Min.",
+  "uptime.minutes": "Läuft seit %1 Min.",
+  "open.monitor": "btop öffnen"
+}

@@ -1,0 +1,20 @@
+{
+  "tooltip": "CPU %1% · Memoria %2%",
+  "cpu.detail": { "one": "Carico %1 · %2 core", "other": "Carico %1 · %2 core" },
+  "memory": "Memoria",
+  "swap": "Swap",
+  "disk": "Disco",
+  "temperature": "Temperatura",
+  "fans": "Ventole",
+  "rpm": "%1 giri/min",
+  "fans.auto": "Automatico",
+  "fans.manual": "Manuale · %1",
+  "fan.auto": "Ventola %1 · Automatico",
+  "fan.manual": "Ventola %1 · Manuale · %2",
+  "fans.linked": "Stessa velocità per tutte",
+  "fans.error": "Impossibile impostare la velocità della ventola",
+  "uptime.days": "Attivo da %1 g %2 h",
+  "uptime.hours": "Attivo da %1 h %2 min",
+  "uptime.minutes": "Attivo da %1 min",
+  "open.monitor": "Apri btop"
+}

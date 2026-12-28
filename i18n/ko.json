@@ -1,0 +1,19 @@
+{
+  "tooltip": "CPU %1% · 메모리 %2%",
+  "cpu.detail": { "other": "부하 %1 · 코어 %2개" },
+  "memory": "메모리",
+  "swap": "스왑",
+  "disk": "디스크",
+  "temperature": "온도",
+  "fans": "팬",
+  "fans.auto": "자동",
+  "fans.manual": "수동 · %1",
+  "fan.auto": "팬 %1 · 자동",
+  "fan.manual": "팬 %1 · 수동 · %2",
+  "fans.linked": "모든 팬을 같은 속도로",
+  "fans.error": "팬 속도를 설정하지 못했습니다",
+  "uptime.days": "가동 %1일 %2시간",
+  "uptime.hours": "가동 %1시간 %2분",
+  "uptime.minutes": "가동 %1분",
+  "open.monitor": "btop 열기"
+}
