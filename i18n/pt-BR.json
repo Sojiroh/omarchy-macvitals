@@ -12,6 +12,7 @@
   "fan.manual": "Ventilador %1 · Manual · %2",
   "fans.linked": "Mesma velocidade para todos",
   "fans.error": "Não foi possível definir a velocidade do ventilador",
+  "fans.unguarded": "A velocidade manual precisa de uma leitura de temperatura",
   "uptime.days": "Ligado há %1 d %2 h",
   "uptime.hours": "Ligado há %1 h %2 min",
   "uptime.minutes": "Ligado há %1 min",

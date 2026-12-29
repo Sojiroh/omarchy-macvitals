@@ -12,6 +12,7 @@
   "fan.manual": "ファン %1 · 手動 · %2",
   "fans.linked": "すべてのファンを同じ速度にする",
   "fans.error": "ファンの速度を設定できませんでした",
+  "fans.unguarded": "手動の速度には温度の読み取りが必要です",
   "uptime.days": "稼働 %1 日 %2 時間",
   "uptime.hours": "稼働 %1 時間 %2 分",
   "uptime.minutes": "稼働 %1 分",

@@ -1,3 +1,5 @@
-# Lets members of wheel set the Apple SMC fan targets, which the MacVitals plugin's
-# manual fan speed writes. Installed in /etc/udev/rules.d/.
-ACTION=="add", SUBSYSTEM=="hwmon", ATTR{name}=="macsmc_hwmon", RUN+="/bin/sh -c 'chgrp wheel /sys%p/fan*_target && chmod g+w /sys%p/fan*_target'"
+# Lets members of the macvitals group set the Apple SMC fan targets, which the
+# MacVitals plugin's manual fan speed writes. The group is made for this alone
+# and starts empty; until it exists the rule changes nothing.
+# Installed in /etc/udev/rules.d/.
+ACTION=="add", SUBSYSTEM=="hwmon", ATTR{name}=="macsmc_hwmon", RUN+="/bin/sh -c 'chgrp macvitals /sys%p/fan*_target && chmod g+w /sys%p/fan*_target'"

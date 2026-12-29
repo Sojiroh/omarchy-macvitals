@@ -15,6 +15,7 @@
   "fan.manual": "Ventilateur %1 · Manuel · %2",
   "fans.linked": "Même vitesse pour tous",
   "fans.error": "Impossible de régler la vitesse du ventilateur",
+  "fans.unguarded": "La vitesse manuelle nécessite une mesure de température",
   "uptime.days": "Actif depuis %1 j %2 h",
   "uptime.hours": "Actif depuis %1 h %2 min",
   "uptime.minutes": "Actif depuis %1 min",

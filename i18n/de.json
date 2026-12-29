@@ -13,6 +13,7 @@
   "fan.manual": "Lüfter %1 · Manuell · %2",
   "fans.linked": "Gleiche Drehzahl für alle",
   "fans.error": "Die Lüfterdrehzahl konnte nicht gesetzt werden",
+  "fans.unguarded": "Eine manuelle Drehzahl braucht einen Temperaturwert",
   "uptime.days": "Läuft seit %1 T %2 Std.",
   "uptime.hours": "Läuft seit %1 Std. %2 Min.",
   "uptime.minutes": "Läuft seit %1 Min.",

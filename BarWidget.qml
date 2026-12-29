@@ -41,8 +41,11 @@ BarWidget {
     for (var i = 0; i < fans.length; i++) if (fanManual[i] === true) return true
     return false
   }
-  property bool fanError: false
+  // Why the fans went back to automatic, as a key of the catalog; empty while all is well.
+  property string fanNotice: ""
+  // The fans do not hold what is wanted yet.
   property bool fanDirty: false
+  property bool fanRenewDue: false
   // The kernel hands a fan back to the firmware unless its target is written
   // again within this long (macsmc_hwmon's fan_lease_s).
   property int fanLeaseSeconds: 120
@@ -52,8 +55,10 @@ BarWidget {
   // so a reboot starts with the firmware in charge.
   readonly property string fanStatePath: Quickshell.env("XDG_RUNTIME_DIR") + "/omarchy-macvitals-fan.json"
   // A manual speed is pushed to full at this temperature: nothing else speeds
-  // a manual fan up when the machine gets hot.
+  // a manual fan up when the machine gets hot. So a manual speed is only set,
+  // and only kept, on a temperature reading: see guardFans().
   readonly property real fanHotCelsius: 95
+  readonly property bool fanControllable: fanWritable && temperature >= 0
   readonly property real fanSpeed: {
     var sum = 0, count = 0
     for (var i = 0; i < fans.length; i++) {
@@ -75,6 +80,8 @@ BarWidget {
   property var previousTimes: ({})
   property int ticks: 0
   property string temperaturePath: ""
+  // The search for a sensor is over, with or without one.
+  property bool temperatureSearched: false
 
   implicitWidth: vertical ? barSize : row.implicitWidth + Style.space(17)
   implicitHeight: vertical ? label.implicitHeight + Style.space(12) : barSize
@@ -219,6 +226,30 @@ BarWidget {
     if (changed) applyFans(manual, level)
   }
 
+  // Asks for a temperature reading. guardFans() gets the answer, or the lack of one.
+  function readTemperature() {
+    if (temperaturePath !== "") temperatureFile.reload()
+    else if (temperatureSearched) guardFans()
+  }
+
+  // Runs on every temperature reading, and when there is none to be had.
+  // Restored speeds are set and leases renewed from here, so each rests on a
+  // reading just taken; without one, the fans go back to the firmware.
+  function guardFans() {
+    var renew = fanRenewDue
+    fanRenewDue = false
+    if (!fanWritable || !fanAnyManual) return
+    if (temperature < 0) {
+      console.warn("macvitals: no temperature reading, fans back to automatic")
+      fanNotice = "fans.unguarded"
+      applyFans(fans.map(function() { return false }), fanLevel)
+      return
+    }
+    if (temperature >= fanHotCelsius) fansToFull()
+    if (fanDirty) writeFans()
+    else if (renew) writeFans(true)
+  }
+
   function saveFanState() {
     var list = []
     for (var i = 0; i < fans.length; i++) list.push({ manual: fanManual[i] === true, level: fanLevel[i] || 0 })
@@ -245,7 +276,11 @@ BarWidget {
     fanLinked = saved.linked !== false
     fanManual = manual
     fanLevel = level
-    if (changed) writeFans()
+    if (!changed) return
+    fanDirty = true
+    // A manual speed waits for a reading taken now; handing the fans back needs none.
+    if (fanAnyManual) readTemperature()
+    else writeFans()
   }
 
   FileView {
@@ -261,6 +296,8 @@ BarWidget {
   // only the manual fans: an automatic one holds none.
   function writeFans(renew) {
     if (!fanWritable) return // not found yet: the speeds are written once they are
+    // Never a manual speed without a temperature: guardFans() writes it once there is one.
+    if (fanAnyManual && temperature < 0) { fanDirty = true; readTemperature(); return }
     if (fanProc.running) { if (!renew) fanDirty = true; return }
     if (!renew) fanDirty = false
     var writes = []
@@ -280,7 +317,7 @@ BarWidget {
     onExited: function(exitCode) {
       if (exitCode !== 0) {
         console.warn("macvitals: setting the fan speed failed, back to automatic")
-        root.fanError = true
+        root.fanNotice = "fans.error"
         // Hand back whichever fans did take the speed.
         if (root.fanAnyManual) {
           root.fanManual = root.fans.map(function() { return false })
@@ -288,20 +325,21 @@ BarWidget {
           root.saveFanState()
         }
       } else if (root.fanAnyManual) {
-        root.fanError = false
+        root.fanNotice = ""
       }
       if (root.fanDirty) Qt.callLater(root.writeFans)
     }
   }
 
-  // Renews the leases, and keeps an eye on the temperature while the bar is not sampling.
+  // Renews the leases, each on a temperature reading of its own: that is also
+  // what keeps an eye on the temperature while the bar is not sampling.
   Timer {
     interval: root.fanLeaseSeconds * 1000 / 3
     repeat: true
-    running: root.fanAnyManual
+    running: root.fanWritable && root.fanAnyManual
     onTriggered: {
-      root.writeFans(true)
-      if (!root.sampling && root.temperaturePath !== "") temperatureFile.reload()
+      root.fanRenewDue = true
+      root.readTemperature()
     }
   }
 
@@ -377,21 +415,28 @@ BarWidget {
     onLoaded: {
       var n = Number(String(text()).trim())
       root.temperature = isFinite(n) && n > 0 && n < 200000 ? n / 1000 : -1
-      if (root.temperature >= root.fanHotCelsius) root.fansToFull()
+      root.guardFans()
     }
-    onLoadFailed: root.temperature = -1
+    onLoadFailed: {
+      root.temperature = -1
+      root.guardFans()
+    }
   }
 
   // Which sensor holds the processor's temperature differs per machine, so it
   // is looked for once at startup: a thermal zone named for the CPU or SoC,
-  // else a known CPU hwmon chip.
+  // else a known CPU hwmon chip. The search prints one line, the sensor's path
+  // or "none".
   Process {
     running: true
-    command: ["sh", "-c", "for z in /sys/class/thermal/thermal_zone*; do case \"$(cat \"$z/type\" 2>/dev/null)\" in *x86_pkg*|*cpu*|*CPU*|*soc*|*SoC*|*acpitz*) echo \"$z/temp\"; exit;; esac; done; for h in /sys/class/hwmon/hwmon*; do case \"$(cat \"$h/name\" 2>/dev/null)\" in coretemp|k10temp|zenpower|cpu_thermal) echo \"$h/temp1_input\"; exit;; esac; done"]
+    command: ["sh", "-c", "for z in /sys/class/thermal/thermal_zone*; do case \"$(cat \"$z/type\" 2>/dev/null)\" in *x86_pkg*|*cpu*|*CPU*|*soc*|*SoC*|*acpitz*) echo \"$z/temp\"; exit;; esac; done; for h in /sys/class/hwmon/hwmon*; do case \"$(cat \"$h/name\" 2>/dev/null)\" in coretemp|k10temp|zenpower|cpu_thermal) echo \"$h/temp1_input\"; exit;; esac; done; echo none"]
     stdout: SplitParser {
       onRead: function(line) {
         var path = String(line).trim()
         if (/^\/sys\/class\/(thermal\/thermal_zone\d+\/temp|hwmon\/hwmon\d+\/temp1_input)$/.test(path)) root.temperaturePath = path
+        // A restored manual speed has been waiting for this.
+        root.temperatureSearched = true
+        root.readTemperature()
       }
     }
   }
@@ -816,16 +861,18 @@ BarWidget {
 
         PlainText {
           width: parent.width
-          visible: root.fanError
+          visible: text !== ""
           wrapMode: Text.WordWrap
-          text: strings.t("fans.error")
+          // Also said in place of the controls, while there is no reading to offer them on.
+          text: root.fanNotice !== "" ? strings.t(root.fanNotice)
+            : root.fanWritable && root.temperature < 0 ? strings.t("fans.unguarded") : ""
           color: Commons.Color.urgent
           font.pixelSize: Style.font.bodySmall
         }
 
         // One control for all the fans while they are linked, else one each.
         Repeater {
-          model: root.fanWritable ? (root.fanLinked ? 1 : root.fans.length) : 0
+          model: root.fanControllable ? (root.fanLinked ? 1 : root.fans.length) : 0
 
           Column {
             id: fanControl
@@ -884,7 +931,7 @@ BarWidget {
         Item {
           width: parent.width
           height: Math.max(linkLabel.implicitHeight, linkSwitch.implicitHeight)
-          visible: root.fanWritable && root.fans.length > 1
+          visible: root.fanControllable && root.fans.length > 1
 
           PlainText {
             id: linkLabel

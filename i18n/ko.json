@@ -12,6 +12,7 @@
   "fan.manual": "팬 %1 · 수동 · %2",
   "fans.linked": "모든 팬을 같은 속도로",
   "fans.error": "팬 속도를 설정하지 못했습니다",
+  "fans.unguarded": "수동 속도에는 온도 측정값이 필요합니다",
   "uptime.days": "가동 %1일 %2시간",
   "uptime.hours": "가동 %1시간 %2분",
   "uptime.minutes": "가동 %1분",

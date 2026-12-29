@@ -13,6 +13,7 @@
   "fan.manual": "Ventola %1 · Manuale · %2",
   "fans.linked": "Stessa velocità per tutte",
   "fans.error": "Impossibile impostare la velocità della ventola",
+  "fans.unguarded": "La velocità manuale richiede una lettura della temperatura",
   "uptime.days": "Attivo da %1 g %2 h",
   "uptime.hours": "Attivo da %1 h %2 min",
   "uptime.minutes": "Attivo da %1 min",
